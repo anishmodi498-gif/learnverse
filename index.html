@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learnverse helps students learn concepts, apply knowledge and build real projects.">
+  <title>Learnverse — Learn it. Apply it. Build it.</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Learnverse home"><span class="brand-mark">L</span> Learnverse</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav" id="mainNav">
+      <a href="#paths">Learning paths</a>
+      <a href="#lab">Practice lab</a>
+      <a href="#challenge">Challenge</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow">A different way to learn</p>
+        <h1>Don't just learn it.<br><span>Build it.</span></h1>
+        <p class="hero-text">Understand concepts, try interactive activities and turn what you learn into something real.</p>
+        <a class="primary-btn" href="#paths">Explore learning paths <span aria-hidden="true">→</span></a>
+        <p class="small-note">Made for curious learners from Class 9 to graduation.</p>
+      </div>
+      <div class="hero-art" aria-label="Learning, experimenting and building illustration">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="orbit-card card-top"><span>✦</span> Think</div>
+        <div class="orbit-card card-left"><span>⌘</span> Create</div>
+        <div class="orbit-card card-right"><span>✓</span> Apply</div>
+        <div class="core"><span>LV</span><small>LEARNVERSE</small></div>
+      </div>
+    </section>
+
+    <section class="section" id="paths">
+      <div class="section-heading">
+        <p class="eyebrow">Choose your starting point</p>
+        <h2>Learning paths</h2>
+        <p>Start with a subject that interests you. You can explore more paths as you grow.</p>
+      </div>
+      <div class="path-grid">
+        <article class="path-card">
+          <div class="path-icon purple">∑</div><p class="card-kicker">CLASS 9–10</p>
+          <h3>School Lab</h3><p>Build strong foundations in maths, science and logical thinking.</p>
+          <a href="#challenge">Explore activities →</a>
+        </article>
+        <article class="path-card">
+          <div class="path-icon orange">⚗</div><p class="card-kicker">CLASS 11–12</p>
+          <h3>Senior School</h3><p>Connect classroom concepts with experiments and real examples.</p>
+          <a href="#lab">Explore the lab →</a>
+        </article>
+        <article class="path-card">
+          <div class="path-icon blue">&lt;/&gt;</div><p class="card-kicker">GRADUATION</p>
+          <h3>College Studio</h3><p>Practise coding, technology and problem-solving through projects.</p>
+          <a href="#lab">Start practising →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="lab-section" id="lab">
+      <div class="lab-copy">
+        <p class="eyebrow">Try it yourself</p>
+        <h2>Practice Lab</h2>
+        <p>Test your understanding with a quick percentage challenge. Choose an answer to get instant feedback.</p>
+        <div class="lab-tag">INTERACTIVE MINI QUIZ</div>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-top"><span>MATHEMATICS</span><span id="questionCount">QUESTION 1 / 1</span></div>
+        <h3>A notebook costs ₹200. It has a 15% discount. What is the discount amount?</h3>
+        <div class="answers" id="answers">
+          <button class="answer" data-answer="15">₹15</button>
+          <button class="answer" data-answer="30">₹30</button>
+          <button class="answer" data-answer="35">₹35</button>
+          <button class="answer" data-answer="45">₹45</button>
+        </div>
+        <p class="quiz-feedback" id="feedback" aria-live="polite">Choose an answer to check your understanding.</p>
+        <button class="text-btn" id="resetQuiz">Try again ↻</button>
+      </div>
+    </section>
+
+    <section class="challenge-section" id="challenge">
+      <div>
+        <p class="eyebrow">Your first real-world task</p>
+        <h2>Small steps.<br>Real skills.</h2>
+      </div>
+      <div class="challenge-card">
+        <div class="challenge-number">01</div>
+        <div><p class="card-kicker">BEGINNER CHALLENGE</p><h3>Build a discount calculator</h3>
+        <p>Use percentages to calculate the final price after a discount. Then try changing the original price and discount rate.</p>
+        <span class="coming-soon">PROJECT GUIDE COMING NEXT</span></div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <p class="eyebrow">The Learnverse mindset</p>
+      <h2>Learn it. Apply it. <span>Build it.</span></h2>
+      <p>Curiosity is your starting point. Practice is how you move forward.</p>
+      <a class="primary-btn" href="#paths">Explore your path →</a>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">L</span> Learnverse</a><p>Learning that moves beyond the textbook.</p><small>© <span id="year"></span> Learnverse. A student-built learning project.</small></footer>
+  <script src="script.js"></script>
+</body>
+</html>
