@@ -363,32 +363,26 @@
     }
   }
 </script>
-<!-- OTP Login Modal -->
-<div id="otpModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#fbf8f3;border:1px solid #e4ddd2;border-radius:16px;padding:24px;width:100%;max-width:380px;box-shadow:0 12px 32px rgba(0,0,0,0.18);position:relative;font-family:inherit;">
-    <button type="button" onclick="closeOtpModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#555;">&times;</button>
-    
-    <h3 style="margin:0 0 6px;color:#1b2420;">Login to Learnverse</h3>
-    <p style="margin:0 0 16px;font-size:0.88rem;color:#5a6560;">Verify using Email ID or Mobile Number</p>
+<script>
+  const mt = document.getElementById("menuToggle");
+  const mn = document.getElementById("mainNav");
+  if (mt && mn) {
+    mt.onclick = function() {
+      const isOpen = mn.style.display === "flex" || mn.classList.contains("open");
+      if (isOpen) {
+        mn.style.display = "none";
+        mn.classList.remove("open");
+        mt.setAttribute("aria-expanded", "false");
+      } else {
+        mn.style.display = "flex";
+        mn.style.flexDirection = "column";
+        mn.classList.add("open");
+        mt.setAttribute("aria-expanded", "true");
+      }
+    };
+  }
+</script>
 
-    <div style="display:flex;gap:8px;margin-bottom:14px;">
-      <button type="button" id="tabEmail" onclick="switchOtpMode('email')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #1d4d3e;background:#1d4d3e;color:#fff;font-weight:600;cursor:pointer;">Email OTP</button>
-      <button type="button" id="tabPhone" onclick="switchOtpMode('phone')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e4ddd2;background:#fff;color:#1b2420;font-weight:600;cursor:pointer;">Mobile OTP</button>
-    </div>
-
-    <div id="otpStep1">
-      <input id="otpContactInput" type="email" placeholder="Enter your email address" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfc8bc;border-radius:8px;font-size:0.95rem;margin-bottom:12px;background:#fff;">
-      <button type="button" onclick="sendOtp()" style="width:100%;padding:11px;border:none;border-radius:8px;background:#e86a3a;color:#fff;font-weight:600;font-size:0.95rem;cursor:pointer;">Generate &amp; Send OTP</button>
-    </div>
-
-    <div id="otpStep2" style="display:none;">
-      <input id="otpCodeInput" type="text" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfc8bc;border-radius:8px;font-size:1rem;letter-spacing:4px;text-align:center;margin-bottom:12px;background:#fff;">
-      <button type="button" onclick="verifyOtp()" style="width:100%;padding:11px;border:none;border-radius:8px;background:#1d4d3e;color:#fff;font-weight:600;font-size:0.95rem;cursor:pointer;">Verify &amp; Login</button>
-      <button type="button" onclick="resetOtpForm()" style="width:100%;margin-top:8px;padding:8px;border:none;background:none;color:#1d4d3e;font-size:0.85rem;cursor:pointer;">Change Email / Mobile</button>
-    </div>
-
-    <p id="otpStatus" style="margin:12px 0 0;font-size:0.85rem;color:#1d4d3e;text-align:center;"></p>
-  </div>
 
 </body>
 </html>
