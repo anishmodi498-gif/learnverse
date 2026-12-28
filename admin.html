@@ -137,7 +137,8 @@
 
       if (error || !adminRow) {
         await sb.auth.signOut();
-        showMsg(loginMsg, "Access denied. This account is not an admin.", false);
+      showMsg(loginMsg, error ? "Error: " + error.message : "No row found for UID: " + session.user.id, false);
+        
         return;
       }
 
