@@ -119,18 +119,31 @@
 
     </section>
 
-    <section class="challenge-section" id="challenge">
-      <div>
-        <p class="eyebrow">Your first real-world task</p>
-        <h2>Small steps.<br>Real skills.</h2>
+    <section class="challenge-section" id="ai-solver">
+  <div class="section-heading">
+    <p class="eyebrow">AI Doubt Solver</p>
+    <h2>Ask any doubt.<br><span>Get instant steps.</span></h2>
+    <p>Type a Maths, C programming, or concept question below.</p>
+  </div>
+
+  <div class="quiz-card" style="max-width: 680px; margin: 0 auto;">
+    <div class="quiz-top">
+      <span>LEARNVERSE AI ASSISTANT</span>
+      <span>BETA</span>
+    </div>
+
+    <div id="chatBox" style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin: 16px 0; padding: 12px; background: #f9f5ee; border-radius: 12px; border: 1px solid #e4ddd2;">
+      <div style="background: #fff; padding: 10px 14px; border-radius: 10px; font-size: 0.92rem; border: 1px solid #e4ddd2;">
+        Hi! Main Learnverse AI hoon. Koi bhi doubt poochho (jaise: <i>"Armstrong number in C"</i>, <i>"15% of 200"</i>, ya <i>"What is AI?"</i>).
       </div>
-      <div class="challenge-card">
-        <div class="challenge-number">01</div>
-        <div><p class="card-kicker">BEGINNER CHALLENGE</p><h3>Build a discount calculator</h3>
-        <p>Use percentages to calculate the final price after a discount. Then try changing the original price and discount rate.</p>
-        <span class="coming-soon">PROJECT GUIDE COMING NEXT</span></div>
-      </div>
-    </section>
+    </div>
+
+    <div style="display: flex; gap: 8px;">
+      <input type="text" id="doubtInput" placeholder="Apna doubt yahan likho..." style="flex: 1; padding: 12px 14px; border: 1px solid #d7d0c4; border-radius: 10px; font-size: 0.95rem;">
+      <button class="primary-btn" id="sendDoubtBtn" style="padding: 12px 20px; border: none; cursor: pointer;">Ask</button>
+    </div>
+  </div>
+</section>
 
     <section class="final-cta">
       <p class="eyebrow">The Learnverse mindset</p>
