@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Senior School – Learnverse</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #e2e8f0;">
+    <a href="index.html" style="font-weight:700; text-decoration:none; color:#0f172a; font-size:1.1rem;">Learnverse</a>
+    <a href="index.html" style="text-decoration:none; color:#4f46e5; font-weight:600;">Home</a>
+  </header>
+
+  <main style="max-width:800px; margin:0 auto; padding:24px 16px;">
+    <p style="font-size:0.75rem; font-weight:700; letter-spacing:0.08em; color:#6366f1; text-transform:uppercase; margin-bottom:6px;">Learnverse Library</p>
+    <h1 style="margin:0 0 8px;">Senior School</h1>
+    <p style="color:#475569; margin-top:0;">Notes, concepts and practice materials for Class 11–12.</p>
+
+    <div id="materialsList" style="margin-top:24px;">Loading materials...</div>
+  </main>
+
+  <footer style="text-align:center; padding:24px 16px; color:#64748b; font-size:0.9rem;">
+    <p>Learnverse - Keep learning. Keep growing.</p>
+  </footer>
+
+  <!-- Payment Modal Popup -->
+  <div id="paymentModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; color:#0f172a; max-width:400px; width:100%; border-radius:16px; padding:24px; text-align:center; position:relative; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
+      <button onclick="closePaymentModal()" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:22px; cursor:pointer; color:#64748b;">&times;</button>
+
+      <span style="background:#fef3c7; color:#92400e; padding:4px 12px; border-radius:99px; font-size:12px; font-weight:700;">🔒 PREMIUM UNLOCK</span>
+      <h3 id="modalTitle" style="margin:12px 0 4px; font-size:18px;">Material Title</h3>
+      <p style="font-size:24px; font-weight:800; color:#0f172a; margin:4px 0 12px;">₹49</p>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; display:inline-block; margin-bottom:12px;">
+        <img src="MY_QR_PAGE_AccountQRCodeState%20Bank%20of%20India%20-%207608_DARK_THEME.png" alt="Scan PhonePe QR to Pay ₹49" style="width:190px; height:auto; display:block; border-radius:8px;">
+        <p style="font-size:11px; color:#64748b; margin:6px 0 0;">Scan with PhonePe, GPay, Paytm or any UPI app</p>
+      </div>
+
+      <div style="background:#f1f5f9; padding:8px 12px; border-radius:8px; display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; font-size:13px;">
+        <span id="displayUpiId" style="font-weight:600; color:#334155;">6299550634-vc91@ybl</span>
+        <button onclick="copyUpiId()" style="background:#0f172a; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer;">Copy UPI</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+        <a id="payGenericBtn" href="#" style="background:#5f259f; color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:600; font-size:13px;">PhonePe / UPI</a>
+        <a id="payGpayBtn" href="#" style="background:#1a73e8; color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:600; font-size:13px;">Google Pay</a>
+        <a id="payPaytmBtn" href="#" style="background:#00baf2; color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:600; font-size:13px;">Paytm</a>
+        <a id="payAnyBtn" href="#" style="background:#10b981; color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:600; font-size:13px;">All UPI Apps</a>
+      </div>
+
+      <a id="whatsappConfirmBtn" href="#" target="_blank" style="display:block; background:#25D366; color:#fff; text-decoration:none; padding:11px; border-radius:8px; font-weight:700; font-size:14px;">
+        ✅ Paid ₹49? Send Screenshot on WhatsApp
+      </a>
+      <p style="font-size:11px; color:#64748b; margin-top:8px;">Instant PDF access after payment verification.</p>
+    </div>
+  </div>
+
+  <script>
+    const SUBJECT_NAME = "Senior School";
+    const SUPABASE_URL = "https://caovyaurwlmksezekzcs.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aM7dsIvmD1RvmMjakVdMGQ_N0_NjRXy";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const MY_UPI_ID = "6299550634-vc91@ybl";
+    const MY_NAME = "Learnverse";
+    const WHATSAPP_NUMBER = "916299550634";
+
+    async function loadMaterials() {
+      const container = document.getElementById("materialsList");
+      const { data, error } = await sb
+        .from("materials")
+        .select("*")
+        .eq("subject", SUBJECT_NAME)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        container.innerHTML = `<p style="color:red;">Error loading materials: ${error.message}</p>`;
+        return;
+      }
+      if (!data || !data.length) {
+        container.innerHTML = `<p style="color:#64748b;">No materials uploaded for ${SUBJECT_NAME} yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = data.map(item => `
+        <div style="border:1px solid #ddd; border-radius:10px; padding:16px; margin:16px 0;">
+          <h3>
+            ${item.title}
+            ${item.is_premium
+              ? `<span style="background:#92400e; color:#fcd34d; padding:2px 8px; border-radius:99px; font-size:0.8rem;">🔒 Premium • ₹49</span>`
+              : `<span style="background:#065f46; color:#6ee7b7; padding:2px 8px; border-radius:99px; font-size:0.8rem;">🆓 Free</span>`
+            }
+          </h3>
+          <p><strong>${item.chapter}</strong></p>
+          <p>${item.description || ""}</p>
+          ${item.is_premium
+            ? `<button onclick="buyPremium('${item.title.replace(/'/g, "\\'")}')" style="background:#f59e0b; color:#0f172a; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer;">Unlock for ₹49</button>`
+            : `<button onclick="openPdf('${item.file_path}')" style="background:#0ea5e9; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer;">View / Download PDF</button>`
+          }
+        </div>
+      `).join("");
+    }
+
+    async function openPdf(filePath) {
+      const { data, error } = await sb.storage
+        .from("learnverse-pdfs")
+        .createSignedUrl(filePath, 60);
+      if (error) return alert("Error opening PDF: " + error.message);
+      window.open(data.signedUrl, "_blank");
+    }
+
+    function buyPremium(title) {
+      const amount = "49";
+      const note = encodeURIComponent(`Learnverse: ${title}`);
+      const name = encodeURIComponent(MY_NAME);
+      const upiBase = `pa=${MY_UPI_ID}&pn=${name}&am=${amount}&cu=INR&tn=${note}`;
+
+      document.getElementById("modalTitle").innerText = title;
+      document.getElementById("displayUpiId").innerText = MY_UPI_ID;
+
+      document.getElementById("payGenericBtn").href = `phonepe://pay?${upiBase}`;
+      document.getElementById("payGpayBtn").href = `tez://upi/pay?${upiBase}`;
+      document.getElementById("payPaytmBtn").href = `paytmmp://pay?${upiBase}`;
+      document.getElementById("payAnyBtn").href = `upi://pay?${upiBase}`;
+
+      const waMsg = encodeURIComponent(`Hi! I have paid ₹49 via UPI for "${title}" on Learnverse. Here is my payment screenshot:`);
+      document.getElementById("whatsappConfirmBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}`;
+
+      document.getElementById("paymentModal").style.display = "flex";
+    }
+
+    function closePaymentModal() {
+      document.getElementById("paymentModal").style.display = "none";
+    }
+
+    function copyUpiId() {
+      navigator.clipboard.writeText(MY_UPI_ID);
+      alert("UPI ID copied: " + MY_UPI_ID);
+    }
+
+    loadMaterials();
+  </script>
+</body>
+</html>
