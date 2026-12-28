@@ -61,3 +61,46 @@
 
 </body>
 </html>
+<script>
+  const SUPABASE_URL = "https://caovyaurwlmksezekzcs.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "YOUR_FULL_PUBLISHABLE_KEY_HERE";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  async function loadMathMaterials() {
+    const container = document.getElementById("materialsList");
+    const { data, error } = await sb
+      .from("materials")
+      .select("*")
+      .eq("subject", "Mathematics")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.innerHTML = `<p>Error loading materials: ${error.message}</p>`;
+      return;
+    }
+    if (!data.length) {
+      container.innerHTML = `<p>No materials uploaded yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = data.map(item => `
+      <div style="border:1px solid #ddd; border-radius:10px; padding:16px; margin:16px 0;">
+        <h3>${item.title} ${item.is_premium ? "🔒 Premium" : "🆓 Free"}</h3>
+        <p><strong>${item.chapter}</strong></p>
+        <p>${item.description || ""}</p>
+        <button onclick="openPdf('${item.file_path}')">View / Download PDF</button>
+      </div>
+    `).join("");
+  }
+
+  async function openPdf(filePath) {
+    const { data, error } = await sb.storage
+      .from("learnverse-pdfs")
+      .createSignedUrl(filePath, 60);
+    if (error) return alert("Error opening PDF: " + error.message);
+    window.open(data.signedUrl, "_blank");
+  }
+
+  loadMathMaterials();
+</script>
+
