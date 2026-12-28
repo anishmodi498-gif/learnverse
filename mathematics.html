@@ -63,13 +63,9 @@
     <p>Learnverse - Keep learning. Keep growing.</p>
   </footer>
 
-</body>
-</html>
-
 <script>
   const SUPABASE_URL = "https://caovyaurwlmksezekzcs.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aM7dsIvmD1RvmMjakVdMGQ_N0_NjRXy";
-  
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
   async function loadMathMaterials() {
@@ -91,10 +87,19 @@
 
     container.innerHTML = data.map(item => `
       <div style="border:1px solid #ddd; border-radius:10px; padding:16px; margin:16px 0;">
-        <h3>${item.title} ${item.is_premium ? "🔒 Premium" : "🆓 Free"}</h3>
+        <h3>
+          ${item.title}
+          ${item.is_premium
+            ? `<span style="background:#92400e; color:#fcd34d; padding:2px 8px; border-radius:99px; font-size:0.8rem;">🔒 Premium • ₹49</span>`
+            : `<span style="background:#065f46; color:#6ee7b7; padding:2px 8px; border-radius:99px; font-size:0.8rem;">🆓 Free</span>`
+          }
+        </h3>
         <p><strong>${item.chapter}</strong></p>
         <p>${item.description || ""}</p>
-        <button onclick="openPdf('${item.file_path}')">View / Download PDF</button>
+        ${item.is_premium
+          ? `<button onclick="buyPremium('${item.title.replace(/'/g, "\\'")}')" style="background:#f59e0b; color:#0f172a; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer;">Unlock for ₹49</button>`
+          : `<button onclick="openPdf('${item.file_path}')" style="background:#0ea5e9; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer;">View / Download PDF</button>`
+        }
       </div>
     `).join("");
   }
@@ -107,6 +112,11 @@
     window.open(data.signedUrl, "_blank");
   }
 
+  function buyPremium(title) {
+    alert(`"${title}" is a Premium material (₹49).\n\nPlease complete the ₹49 payment to unlock access.`);
+  }
+
   loadMathMaterials();
 </script>
-
+</body>
+</html>
