@@ -16,11 +16,17 @@
     </a>
     
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav class="nav" id="mainNav">
-      <a href="#paths">Learning paths</a>
-      <a href="#lab">Practice lab</a>
-      <a href="#challenge">Challenge</a>
-    </nav>
+
+      <nav class="nav" id="mainNav">
+  <a href="#paths">Learning paths</a>
+  <a href="#lab">Practice lab</a>
+  <a href="#challenge">Challenge</a>
+  <button type="button" onclick="openOtpModal()" style="background:#1d4d3e;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer;width:100%;text-align:left;">
+    🔐 Login / Sign Up (OTP)
+  </button>
+      </nav>
+      
+    
   </header>
 <section class="top-banner">
   <img src="file_000000007f588208b114abdda59dbcf2.png" alt="Learnverse – Anish Kumar Modi Banner">
@@ -224,6 +230,165 @@
     }
   })();
 </script>
- 
+ <!-- OTP Login Modal -->
+<div id="otpModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fbf8f3;border:1px solid #e4ddd2;border-radius:16px;padding:24px;width:100%;max-width:380px;box-shadow:0 12px 32px rgba(0,0,0,0.18);position:relative;font-family:inherit;">
+    <button type="button" onclick="closeOtpModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#555;">&times;</button>
+    
+    <h3 style="margin:0 0 6px;color:#1b2420;">Login to Learnverse</h3>
+    <p style="margin:0 0 16px;font-size:0.88rem;color:#5a6560;">Verify using Email ID or Mobile Number</p>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" id="tabEmail" onclick="switchOtpMode('email')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #1d4d3e;background:#1d4d3e;color:#fff;font-weight:600;cursor:pointer;">Email OTP</button>
+      <button type="button" id="tabPhone" onclick="switchOtpMode('phone')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e4ddd2;background:#fff;color:#1b2420;font-weight:600;cursor:pointer;">Mobile OTP</button>
+    </div>
+
+    <div id="otpStep1">
+      <input id="otpContactInput" type="email" placeholder="Enter your email address" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfc8bc;border-radius:8px;font-size:0.95rem;margin-bottom:12px;background:#fff;">
+      <button type="button" onclick="sendOtp()" style="width:100%;padding:11px;border:none;border-radius:8px;background:#e86a3a;color:#fff;font-weight:600;font-size:0.95rem;cursor:pointer;">Generate &amp; Send OTP</button>
+    </div>
+
+    <div id="otpStep2" style="display:none;">
+      <input id="otpCodeInput" type="text" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfc8bc;border-radius:8px;font-size:1rem;letter-spacing:4px;text-align:center;margin-bottom:12px;background:#fff;">
+      <button type="button" onclick="verifyOtp()" style="width:100%;padding:11px;border:none;border-radius:8px;background:#1d4d3e;color:#fff;font-weight:600;font-size:0.95rem;cursor:pointer;">Verify &amp; Login</button>
+      <button type="button" onclick="resetOtpForm()" style="width:100%;margin-top:8px;padding:8px;border:none;background:none;color:#1d4d3e;font-size:0.85rem;cursor:pointer;">Change Email / Mobile</button>
+    </div>
+
+    <p id="otpStatus" style="margin:12px 0 0;font-size:0.85rem;color:#1d4d3e;text-align:center;"></p>
+  </div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://caovyaurwlmksezekzcs.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_aM7dsIvmD1RvmMjakVdMGQ_N0_NjRXy";
+  
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let otpMode = "email";
+
+  function openOtpModal() {
+    document.getElementById("otpModal").style.display = "flex";
+    resetOtpForm();
+  }
+
+  function closeOtpModal() {
+    document.getElementById("otpModal").style.display = "none";
+  }
+
+  function switchOtpMode(mode) {
+    otpMode = mode;
+    const input = document.getElementById("otpContactInput");
+    const tabEmail = document.getElementById("tabEmail");
+    const tabPhone = document.getElementById("tabPhone");
+
+    if (mode === "email") {
+      input.type = "email";
+      input.placeholder = "Enter your email address";
+      tabEmail.style.background = "#1d4d3e";
+      tabEmail.style.color = "#fff";
+      tabPhone.style.background = "#fff";
+      tabPhone.style.color = "#1b2420";
+    } else {
+      input.type = "tel";
+      input.placeholder = "+91XXXXXXXXXX";
+      tabPhone.style.background = "#1d4d3e";
+      tabPhone.style.color = "#fff";
+      tabEmail.style.background = "#fff";
+      tabEmail.style.color = "#1b2420";
+    }
+    input.value = "";
+    document.getElementById("otpStatus").textContent = "";
+  }
+
+  function resetOtpForm() {
+    document.getElementById("otpStep1").style.display = "block";
+    document.getElementById("otpStep2").style.display = "none";
+    document.getElementById("otpCodeInput").value = "";
+    document.getElementById("otpStatus").textContent = "";
+  }
+
+  async function sendOtp() {
+    const val = document.getElementById("otpContactInput").value.trim();
+    const status = document.getElementById("otpStatus");
+    if (!val) {
+      status.style.color = "#b91c1c";
+      status.textContent = "Please enter your " + (otpMode === "email" ? "email ID." : "mobile number with +91.");
+      return;
+    }
+
+    status.style.color = "#1d4d3e";
+    status.textContent = "Sending OTP...";
+
+    const { error } = otpMode === "email"
+      ? await sb.auth.signInWithOtp({ email: val })
+      : await sb.auth.signInWithOtp({ phone: val });
+
+    if (error) {
+      status.style.color = "#b91c1c";
+      status.textContent = error.message;
+    } else {
+      status.style.color = "#1d4d3e";
+      status.textContent = "OTP sent! Check your " + (otpMode === "email" ? "inbox." : "SMS.");
+      document.getElementById("otpStep1").style.display = "none";
+      document.getElementById("otpStep2").style.display = "block";
+    }
+  }
+
+  async function verifyOtp() {
+    const val = document.getElementById("otpContactInput").value.trim();
+    const token = document.getElementById("otpCodeInput").value.trim();
+    const status = document.getElementById("otpStatus");
+
+    if (!token) {
+      status.style.color = "#b91c1c";
+      status.textContent = "Please enter the OTP code.";
+      return;
+    }
+
+    status.style.color = "#1d4d3e";
+    status.textContent = "Verifying...";
+
+    const { data, error } = otpMode === "email"
+      ? await sb.auth.verifyOtp({ email: val, token, type: "email" })
+      : await sb.auth.verifyOtp({ phone: val, token, type: "sms" });
+
+    if (error) {
+      status.style.color = "#b91c1c";
+      status.textContent = error.message;
+    } else {
+      status.style.color = "#1d4d3e";
+      status.textContent = "Login successful! Welcome, " + (data.user.email || data.user.phone);
+      setTimeout(closeOtpModal, 1200);
+    }
+  }
+</script>
+<!-- OTP Login Modal -->
+<div id="otpModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fbf8f3;border:1px solid #e4ddd2;border-radius:16px;padding:24px;width:100%;max-width:380px;box-shadow:0 12px 32px rgba(0,0,0,0.18);position:relative;font-family:inherit;">
+    <button type="button" onclick="closeOtpModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#555;">&times;</button>
+    
+    <h3 style="margin:0 0 6px;color:#1b2420;">Login to Learnverse</h3>
+    <p style="margin:0 0 16px;font-size:0.88rem;color:#5a6560;">Verify using Email ID or Mobile Number</p>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" id="tabEmail" onclick="switchOtpMode('email')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #1d4d3e;background:#1d4d3e;color:#fff;font-weight:600;cursor:pointer;">Email OTP</button>
+      <button type="button" id="tabPhone" onclick="switchOtpMode('phone')" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e4ddd2;background:#fff;color:#1b2420;font-weight:600;cursor:pointer;">Mobile OTP</button>
+    </div>
+
+    <div id="otpStep1">
+      <input id="otpContactInput" type="email" placeholder="Enter your email address" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfc8bc;border-radius:8px;font-size:0.95rem;margin-bottom:12px;background:#fff;">
+      <button type="button" onclick="sendOtp()" style="width:100%;padding:11px;border:none;border-radius:8px;background:#e86a3a;color:#fff;font-weight:600;font-size:0.95rem;cursor:pointer;">Generate &amp; Send OTP</button>
+    </div>
+
+    <div id="otpStep2" style="display:none;">
+      <input id="otpCodeInput" type="text" maxlength="6" placeholder="Enter 6-digit OTP" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfc8bc;border-radius:8px;font-size:1rem;letter-spacing:4px;text-align:center;margin-bottom:12px;background:#fff;">
+      <button type="button" onclick="verifyOtp()" style="width:100%;padding:11px;border:none;border-radius:8px;background:#1d4d3e;color:#fff;font-weight:600;font-size:0.95rem;cursor:pointer;">Verify &amp; Login</button>
+      <button type="button" onclick="resetOtpForm()" style="width:100%;margin-top:8px;padding:8px;border:none;background:none;color:#1d4d3e;font-size:0.85rem;cursor:pointer;">Change Email / Mobile</button>
+    </div>
+
+    <p id="otpStatus" style="margin:12px 0 0;font-size:0.85rem;color:#1d4d3e;text-align:center;"></p>
+  </div>
+
 </body>
 </html>
