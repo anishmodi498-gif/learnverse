@@ -124,6 +124,8 @@ function renderAiQuestion() {
   });
 }
 
+
+
 if (aiNextBtn) {
   aiNextBtn.addEventListener("click", () => {
     aiIndex++;
