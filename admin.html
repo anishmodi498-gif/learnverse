@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learnverse — Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
+    header h1 { font-size: 1.25rem; color: #38bdf8; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    h2 { font-size: 1.1rem; margin-bottom: 14px; color: #e2e8f0; }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; margin-top: 12px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn { display: inline-block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 16px; }
+    .btn-primary { background: #0ea5e9; color: #0f172a; }
+    .btn-primary:hover { background: #38bdf8; }
+    .btn-danger { background: #ef4444; color: #fff; width: auto; padding: 6px 12px; font-size: 0.8rem; margin-top: 0; }
+    .btn-small { background: #334155; color: #f8fafc; width: auto; padding: 6px 12px; font-size: 0.8rem; margin-top: 0; text-decoration: none; border-radius: 6px; }
+    .btn-logout { background: #334155; color: #f8fafc; width: auto; padding: 8px 14px; font-size: 0.85rem; margin-top: 0; }
+    .hidden { display: none; }
+    .msg { padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 12px; }
+    .msg-ok { background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
+    .msg-err { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    .checkbox-row input { width: auto; }
+    .checkbox-row label { margin: 0; color: #f8fafc; }
+    .item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+    .badge-free { background: #065f46; color: #6ee7b7; }
+    .badge-premium { background: #92400e; color: #fcd34d; }
+    .meta { font-size: 0.8rem; color: #94a3b8; margin: 6px 0; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Learnverse Admin</h1>
+      <button id="logoutBtn" class="btn btn-logout hidden">Logout</button>
+    </header>
+
+    <!-- LOGIN SECTION -->
+    <section id="loginSection" class="card">
+      <h2>Admin Login</h2>
+      <form id="loginForm">
+        <label for="email">Admin Email</label>
+        <input type="email" id="email" placeholder="your-email@gmail.com" required />
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required />
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+      <div id="loginMsg"></div>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboardSection" class="hidden">
+      <section class="card">
+        <h2>Upload Educational PDF</h2>
+        <form id="uploadForm">
+          <label for="title">PDF Title</label>
+          <input type="text" id="title" placeholder="e.g., Chapter 1 Notes - Real Numbers" required />
+
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Short summary of what students will learn"></textarea>
+
+          <label for="subject">Subject</label>
+          <select id="subject" required>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Computer Science">Computer Science</option>
+          </select>
+
+          <label for="chapter">Chapter</label>
+          <input type="text" id="chapter" placeholder="e.g., Chapter 1: Sets" required />
+
+          <label for="pdfFile">Choose PDF File (Max 20 MB)</label>
+          <input type="file" id="pdfFile" accept="application/pdf" required />
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="isPremium" />
+            <label for="isPremium">Mark as Premium Material</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="uploadBtn">Upload PDF</button>
+        </form>
+        <div id="uploadMsg"></div>
+      </section>
+
+      <section class="card">
+        <h2>Uploaded Materials</h2>
+        <div id="materialsList"><p class="meta">Loading...</p></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // 1. SUPABASE CONFIG
+    const SUPABASE_URL = "https://caovyauwrwlmksezekzcs.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "PASTE_REAL_KEY_HERE";
+    
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginMsg = document.getElementById("loginMsg");
+    const uploadMsg = document.getElementById("uploadMsg");
+    const materialsList = document.getElementById("materialsList");
+
+    function showMsg(el, text, ok = true) {
+      el.innerHTML = `<div class="msg ${ok ? "msg-ok" : "msg-err"}">${text}</div>`;
+    }
+
+    async function checkAdminSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        loginSection.classList.remove("hidden");
+        dashboardSection.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        return;
+      }
+
+      // Verify user is in admins table
+      const { data: adminRow, error } = await sb
+        .from("admins")
+        .select("user_id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+      if (error || !adminRow) {
+        await sb.auth.signOut();
+        showMsg(loginMsg, "Access denied. This account is not an admin.", false);
+        return;
+      }
+
+      loginSection.classList.add("hidden");
+      dashboardSection.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      loadMaterials();
+    }
+
+    // Login handler
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginMsg.innerHTML = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showMsg(loginMsg, error.message, false);
+        return;
+      }
+      checkAdminSession();
+    });
+
+    // Logout handler
+    logoutBtn.addEventListener("click", async () => {
+      await sb.auth.signOut();
+      checkAdminSession();
+    });
+
+    // Upload PDF handler
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const uploadBtn = document.getElementById("uploadBtn");
+      uploadMsg.innerHTML = "";
+
+      const fileInput = document.getElementById("pdfFile");
+      const file = fileInput.files[0];
+      if (!file) return showMsg(uploadMsg, "Please select a PDF file.", false);
+      if (file.type !== "application/pdf") return showMsg(uploadMsg, "Only PDF files are allowed.", false);
+      if (file.size > 20 * 1024 * 1024) return showMsg(uploadMsg, "File size must be under 20 MB.", false);
+
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = "Uploading...";
+
+      const title = document.getElementById("title").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const subject = document.getElementById("subject").value;
+      const chapter = document.getElementById("chapter").value.trim();
+      const isPremium = document.getElementById("isPremium").checked;
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `${subject}/${Date.now()}_${safeName}`;
+
+      const { error: storageErr } = await sb.storage
+        .from("learnverse-pdfs")
+        .upload(filePath, file, { contentType: "application/pdf" });
+
+      if (storageErr) {
+        showMsg(uploadMsg, "Upload failed: " + storageErr.message, false);
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = "Upload PDF";
+        return;
+      }
+
+      const { error: dbErr } = await sb.from("materials").insert([{
+        title, description, subject, chapter, is_premium: isPremium, file_path: filePath
+      }]);
+
+      if (dbErr) {
+        showMsg(uploadMsg, "Database save failed: " + dbErr.message, false);
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = "Upload PDF";
+        return;
+      }
+
+      showMsg(uploadMsg, "PDF uploaded and saved successfully!");
+      document.getElementById("uploadForm").reset();
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = "Upload PDF";
+      loadMaterials();
+    });
+
+    // Load all materials
+    async function loadMaterials() {
+      const { data, error } = await sb
+        .from("materials")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        materialsList.innerHTML = `<p class="msg msg-err">${error.message}</p>`;
+        return;
+      }
+      if (!data.length) {
+        materialsList.innerHTML = `<p class="meta">No materials uploaded yet.</p>`;
+        return;
+      }
+
+      materialsList.innerHTML = "";
+      for (const item of data) {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="item-top">
+            <strong>${item.title}</strong>
+            <span class="badge ${item.is_premium ? "badge-premium" : "badge-free"}">
+              ${item.is_premium ? "Premium" : "Free"}
+            </span>
+          </div>
+          <div class="meta">${item.subject} • ${item.chapter}</div>
+          <div class="meta">${item.description || ""}</div>
+          <div class="actions">
+            <button class="btn-small" onclick="openPdf('${item.file_path}')">View / Download</button>
+            <button class="btn-danger" onclick="deleteMaterial('${item.id}', '${item.file_path}')">Delete</button>
+          </div>
+        `;
+        materialsList.appendChild(div);
+      }
+    }
+
+    // Create a short-lived signed URL for admin viewing/downloading
+    window.openPdf = async function(filePath) {
+      const { data, error } = await sb.storage
+        .from("learnverse-pdfs")
+        .createSignedUrl(filePath, 60);
+      if (error) return alert("Error opening PDF: " + error.message);
+      window.open(data.signedUrl, "_blank");
+    };
+
+    // Delete material from DB and Storage
+    window.deleteMaterial = async function(id, filePath) {
+      if (!confirm("Delete this PDF permanently?")) return;
+      const { error: dbErr } = await sb.from("materials").delete().eq("id", id);
+      if (dbErr) return alert("Delete failed: " + dbErr.message);
+      await sb.storage.from("learnverse-pdfs").remove([filePath]);
+      loadMaterials();
+    };
+
+    checkAdminSession();
+  </script>
+</body>
+</html>
