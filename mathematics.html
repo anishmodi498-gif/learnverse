@@ -157,7 +157,8 @@
     const amount = "49";
     const note = encodeURIComponent(`Learnverse: ${title}`);
     const name = encodeURIComponent(MY_NAME);
-    const upiBase = `pa=${MY_UPI_ID}&pn=${name}&am=${amount}&cu=INR&tn=${note}`;
+  const upiBase = `pa=${MY_UPI_ID}&pn=${name}&am=${amount}&cu=INR`;
+    
 
     document.getElementById("modalTitle").innerText = title;
     document.getElementById("displayUpiId").innerText = MY_UPI_ID;
