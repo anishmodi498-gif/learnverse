@@ -98,7 +98,25 @@
         </div>
         <p class="quiz-feedback" id="feedback" aria-live="polite">Choose an answer to check your understanding.</p>
         <button class="text-btn" id="resetQuiz">Try again ↻</button>
+      </div>    <div class="quiz-card" id="aiQuizCard" style="margin-top: 24px;">
+      <div class="quiz-top">
+        <span>AI &amp; GOOGLE</span>
+        <span id="aiQuestionCount">QUESTION 1 / 3</span>
       </div>
+      <h3 id="aiQuestionText">What is the best first step if an AI gives you a citation or statistic you've never seen before?</h3>
+      <div class="answers" id="aiAnswers">
+        <button class="answer" data-correct="false">Copy it straight into your report</button>
+        <button class="answer" data-correct="true">Verify it using a trusted primary source</button>
+        <button class="answer" data-correct="false">Ask the same AI if it is true</button>
+        <button class="answer" data-correct="false">Trust it if the tone sounds confident</button>
+      </div>
+      <p class="quiz-feedback" id="aiFeedback" aria-live="polite">Choose an answer to check your understanding.</p>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <button class="text-btn" id="aiNextBtn" style="display:none;">Next question →</button>
+        <button class="text-btn" id="aiResetBtn">Try again ↻</button>
+      </div>
+    </div>
+
     </section>
 
     <section class="challenge-section" id="challenge">
