@@ -155,6 +155,75 @@
 
   <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">L</span> Learnverse</a><p>Learning that moves beyond the textbook.</p><small>© <span id="year"></span> Learnverse. A student-built learning project.</small></footer>
   <script src="script.js?v=4"></script>
-  
+ <script>
+  (function () {
+    const chatBox = document.getElementById("chatBox");
+    const doubtInput = document.getElementById("doubtInput");
+    const sendDoubtBtn = document.getElementById("sendDoubtBtn");
+
+    function addMsg(text, isUser) {
+      const msg = document.createElement("div");
+      msg.style.padding = "10px 14px";
+      msg.style.borderRadius = "10px";
+      msg.style.fontSize = "0.92rem";
+      msg.style.maxWidth = "85%";
+      msg.style.alignSelf = isUser ? "flex-end" : "flex-start";
+      msg.style.background = isUser ? "#1d4d3e" : "#ffffff";
+      msg.style.color = isUser ? "#ffffff" : "#1b2420";
+      msg.style.border = isUser ? "none" : "1px solid #e4ddd2";
+      msg.innerHTML = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function reply(q) {
+      const text = q.toLowerCase();
+
+      // Match "15% of 200" OR "100 percentage of 500"
+      const pct = text.match(/(\d+(?:\.\d+)?)\s*(?:%|percent|percentage)\s*(?:of)\s*(\d+(?:\.\d+)?)/);
+      if (pct) {
+        const p = parseFloat(pct[1]);
+        const n = parseFloat(pct[2]);
+        return `<b>Formula:</b> (${p} ÷ 100) × ${n}<br><b>Answer:</b> ${(p / 100) * n}`;
+      }
+
+      if (/^[\d\s+\-*/().]+$/.test(text.trim())) {
+        try {
+          return `<b>Answer:</b> ${Function('"use strict"; return (' + text + ')')()}`;
+        } catch (e) {}
+      }
+
+      if (text.includes("armstrong")) {
+        return "<b>Armstrong number:</b> Har digit ko total digits ki power se raise karke sum karne par wahi number aata hai (e.g., 153 = 1³ + 5³ + 3³).";
+      }
+      if (text.includes("prime")) {
+        return "<b>Prime number:</b> Sirf 1 aur apne aap se divide hota hai (2, 3, 5, 7, 11...).";
+      }
+      if (text.includes("ai") || text.includes("artificial intelligence")) {
+        return "<b>AI:</b> Machines ko data se patterns seekhne aur smart decisions lene ki capability.";
+      }
+      if (text.includes("gate")) {
+        return "<b>GATE tip:</b> Discrete Maths, C/DSA, Probability aur Linear Algebra par focus rakho.";
+      }
+
+      return "Try poochhne ke liye: <i>15% of 200</i>, <i>25 * 4</i>, <i>Armstrong number</i>, ya <i>What is AI?</i>";
+    }
+
+    if (sendDoubtBtn && doubtInput && chatBox) {
+      const send = () => {
+        const q = doubtInput.value.trim();
+        if (!q) return;
+        addMsg(q, true);
+        doubtInput.value = "";
+        setTimeout(() => addMsg(reply(q), false), 250);
+      };
+      sendDoubtBtn.addEventListener("click", send);
+      doubtInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") send();
+      });
+    }
+  })();
+</script>
+ 
 </body>
 </html>
