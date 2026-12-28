@@ -141,3 +141,76 @@ if (aiResetBtn) {
 }
 
 renderAiQuestion();
+/* ===== Learnverse AI Doubt Solver ===== */
+const chatBox = document.getElementById("chatBox");
+const doubtInput = document.getElementById("doubtInput");
+const sendDoubtBtn = document.getElementById("sendDoubtBtn");
+
+function addChatMessage(text, isUser = false) {
+  const msg = document.createElement("div");
+  msg.style.padding = "10px 14px";
+  msg.style.borderRadius = "10px";
+  msg.style.fontSize = "0.92rem";
+  msg.style.maxWidth = "85%";
+  msg.style.alignSelf = isUser ? "flex-end" : "flex-start";
+  msg.style.background = isUser ? "#1d4d3e" : "#ffffff";
+  msg.style.color = isUser ? "#ffffff" : "#1b2420";
+  msg.style.border = isUser ? "none" : "1px solid #e4ddd2";
+  msg.innerHTML = text;
+  chatBox.appendChild(msg);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function getSmartReply(q) {
+  const text = q.toLowerCase();
+
+  // Percentage calculator: e.g. "15% of 200"
+  const pctMatch = text.match(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/);
+  if (pctMatch) {
+    const p = parseFloat(pctMatch[1]);
+    const n = parseFloat(pctMatch[2]);
+    const ans = (p / 100) * n;
+    return `<b>Formula:</b> (${p} ÷ 100) × ${n}<br><b>Answer:</b> ${ans}`;
+  }
+
+  // Basic math expression: e.g. "25 * 4 + 10"
+  if (/^[\d\s+\-*/().]+$/.test(text.trim())) {
+    try {
+      const result = Function(`"use strict"; return (${text})`)();
+      return `<b>Calculation:</b> ${text}<br><b>Answer:</b> ${result}`;
+    } catch {}
+  }
+
+  if (text.includes("armstrong")) {
+    return "<b>Armstrong number</b> wo number hota hai jiske har digit ko total digits ki power se raise karke sum karein to wahi number wapas aaye. Example: 153 = 1³ + 5³ + 3³.";
+  }
+  if (text.includes("prime")) {
+    return "<b>Prime number</b> sirf 1 aur apne aap se divide hota hai (e.g., 2, 3, 5, 7, 11). C mein loop 2 se n/2 tak chala kar `%` check karte hain.";
+  }
+  if (text.includes("ai") || text.includes("artificial intelligence")) {
+    return "<b>AI (Artificial Intelligence)</b> machines ko data se patterns seekhne, reasoning karne, aur human-like decisions lene ki capability deta hai. Always verify AI facts from trusted sources!";
+  }
+  if (text.includes("gate")) {
+    return "<b>GATE</b> exam ke liye CS/DA/Maths fundamentals strong rakho: Discrete Maths, C/DSA, Probability, aur Linear Algebra sabse high-weightage topics hain.";
+  }
+
+  return "Good question! Filhaal main Maths (jaise <i>15% of 200</i>), basic calculations, aur C/AI/GATE doubts solve kar sakta hoon. Koi specific topic ya equation likho!";
+}
+
+if (sendDoubtBtn && doubtInput && chatBox) {
+  const handleSend = () => {
+    const query = doubtInput.value.trim();
+    if (!query) return;
+    addChatMessage(query, true);
+    doubtInput.value = "";
+    setTimeout(() => {
+      addChatMessage(getSmartReply(query), false);
+    }, 300);
+  };
+
+  sendDoubtBtn.addEventListener("click", handleSend);
+  doubtInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleSend();
+  });
+}
+
